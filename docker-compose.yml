@@ -1,0 +1,38 @@
+# Starts PostgreSQL + the API together:  docker compose up --build
+# Values come from the git-ignored ".env" file (copy .env.example to .env first).
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: inventory
+      POSTGRES_USER: inventory
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"        # reachable from this PC only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inventory -d inventory"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_URL: jdbc:postgresql://db:5432/inventory
+      DB_USER: inventory
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:?Set APP_ADMIN_PASSWORD in .env}
+      SHOP_SERVICE_PASSWORD: ${SHOP_SERVICE_PASSWORD:-}
+      REGISTRATION_OPEN: ${REGISTRATION_OPEN:-false}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

@@ -117,6 +117,10 @@ class ShopSyncTest {
                 .andExpect(jsonPath("$.items.length()").value(0))
                 .andExpect(jsonPath("$.next").value(next));
         mvc.perform(auth(get("/api/sync/changes?after=garbage"), shop)).andExpect(status().isBadRequest());
+
+        // The live stock check the shop makes before it takes a payment.
+        mvc.perform(auth(get("/api/sync/stock/" + sku), shop)).andExpect(status().isOk()).andExpect(jsonPath("$.sku").value(sku));
+        mvc.perform(auth(get("/api/sync/stock/NO-SUCH-SKU"), shop)).andExpect(status().isNotFound());
     }
 
     private String login(String username, String password) throws Exception {

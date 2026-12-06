@@ -21,7 +21,3 @@ Thumbs.db
 
 # Generated
 HELP.md
-
-# Documents (personal notes stay private, README screenshots are kept)
-docs/*
-!docs/screenshots/

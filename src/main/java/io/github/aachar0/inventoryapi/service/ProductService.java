@@ -7,6 +7,7 @@ import io.github.aachar0.inventoryapi.dto.CatalogDtos.ProductResponse;
 import io.github.aachar0.inventoryapi.dto.PageResponse;
 import io.github.aachar0.inventoryapi.dto.StockDtos.ChangesResponse;
 import io.github.aachar0.inventoryapi.dto.StockDtos.StockChange;
+import io.github.aachar0.inventoryapi.dto.StockDtos.StockLevel;
 import io.github.aachar0.inventoryapi.exception.ApiExceptions.BadRequestException;
 import io.github.aachar0.inventoryapi.exception.ApiExceptions.ConflictException;
 import io.github.aachar0.inventoryapi.exception.ApiExceptions.NotFoundException;
@@ -133,5 +134,13 @@ public class ProductService {
 
     private Category findCategory(Long id) {
         return categories.findById(id).orElseThrow(() -> new NotFoundException("Category " + id + " not found"));
+    }
+
+    /** The stock of one product by SKU. The shop asks this before it takes a payment. */
+    @Transactional(readOnly = true)
+    public StockLevel levelOf(String sku) {
+        return products.findBySku(sku)
+                .map(p -> new StockLevel(p.getSku(), p.getQuantity()))
+                .orElseThrow(() -> new NotFoundException("No product with SKU " + sku));
     }
 }

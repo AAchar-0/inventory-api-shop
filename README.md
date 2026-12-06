@@ -85,6 +85,7 @@ I built it to show the parts that real backend work needs and that tutorials oft
 | GET | `/api/products/low-stock` | logged in | Lists products at or below their reorder level |
 | GET | `/api/products/{id}` | logged in | Returns one product |
 | POST | `/api/sync/movements` | `SERVICE`, `ADMIN` | Records stock by SKU. The `reference` is required and is applied only once |
+| GET | `/api/sync/stock/{sku}` | `SERVICE`, `ADMIN` | Stock of one product right now (the shop checks this before it takes a payment) |
 | GET | `/api/sync/changes` | `SERVICE`, `ADMIN` | Products changed after a cursor (`after`), up to 200 per page |
 | POST, PUT, DELETE | `/api/products` and `/api/products/{id}` | `ADMIN` | Creates, changes or removes a product |
 | POST | `/api/products/{id}/movements` | logged in | Records stock coming in or going out |

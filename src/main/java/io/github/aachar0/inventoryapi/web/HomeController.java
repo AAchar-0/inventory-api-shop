@@ -1,6 +1,7 @@
 package io.github.aachar0.inventoryapi.web;
 
 import io.swagger.v3.oas.annotations.Hidden;                      // keeps these methods out of the Swagger page
+import org.springframework.beans.factory.annotation.Value;       // reads a setting from application.yml
 import org.springframework.web.bind.annotation.GetMapping;       // links a method to GET requests
 import org.springframework.web.bind.annotation.RestController;   // marks a class that answers web requests
 
@@ -17,6 +18,10 @@ import java.time.Year;                                            // gives the c
  */
 @RestController
 public class HomeController {
+
+    /** False when SWAGGER_ENABLED=false (the safe setting for the real shop). Then there is no documentation to show. */
+    @Value("${springdoc.api-docs.enabled:true}")
+    private boolean docsEnabled;
 
     private static final String PORTFOLIO_URL = "https://aachar-0.github.io/";
     private static final String SOURCE_CODE_URL = "https://github.com/AAchar-0/inventory-api";
@@ -69,8 +74,7 @@ public class HomeController {
                 <h1>Inventory API</h1>
                 <p>A Java and Spring Boot REST API for products, categories and stock movements, with JWT login,
                    two roles, a row lock that prevents overselling, and automated tests.</p>
-                <p>Demo project: the products are sample data and nothing here is a real shop or a real purchase.</p>
-                <a class="btn" href="/docs">Open the API documentation</a>
+                {{LINKS}}
               </main>
               {{FOOTER}}
             </body>
@@ -112,12 +116,17 @@ public class HomeController {
     @Hidden                                                       // do not list this helper in the API documentation
     @GetMapping(value = "/", produces = "text/html;charset=UTF-8")
     public String home() {
-        return fill(LANDING);
+        String links = docsEnabled
+                ? "<p>Demo project: the products are sample data and nothing here is a real shop or a real purchase.</p>"
+                  + "<a class=\"btn\" href=\"/docs\">Open the API documentation</a>"
+                : "<p>This server is running. The public documentation is switched off on purpose.</p>";
+        return fill(LANDING).replace("{{LINKS}}", links);
     }
 
     @Hidden
     @GetMapping(value = "/docs", produces = "text/html;charset=UTF-8")
     public String docs() {
+        if (!docsEnabled) return home();      // documentation is off: show the plain landing page, not an empty one
         return fill(DOCS);
     }
 

@@ -42,6 +42,10 @@ public final class StockDtos {
     public record StockChange(String sku, int quantity, Instant updatedAt) {
     }
 
+    /** The stock of one product right now, for the shop's check before it takes a payment. */
+    public record StockLevel(String sku, int quantity) {
+    }
+
     /** A page of changes. Send "next" back as "after" to get the following page; when items is empty, nothing is new. */
     public record ChangesResponse(java.util.List<StockChange> items, String next) {
     }

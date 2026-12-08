@@ -5,6 +5,8 @@ import io.github.aachar0.inventoryapi.domain.Product;
 import io.github.aachar0.inventoryapi.dto.CatalogDtos.ProductRequest;
 import io.github.aachar0.inventoryapi.dto.CatalogDtos.ProductResponse;
 import io.github.aachar0.inventoryapi.dto.PageResponse;
+import io.github.aachar0.inventoryapi.dto.StockDtos.CatalogItem;
+import io.github.aachar0.inventoryapi.dto.StockDtos.CatalogResponse;
 import io.github.aachar0.inventoryapi.dto.StockDtos.ChangesResponse;
 import io.github.aachar0.inventoryapi.dto.StockDtos.StockChange;
 import io.github.aachar0.inventoryapi.dto.StockDtos.StockLevel;
@@ -134,6 +136,17 @@ public class ProductService {
 
     private Category findCategory(Long id) {
         return categories.findById(id).orElseThrow(() -> new NotFoundException("Category " + id + " not found"));
+    }
+
+    /** Every product's code, name, description and stock, ordered by code, a page at a time (up to 200). */
+    @Transactional(readOnly = true)
+    public CatalogResponse catalog(int page, int size) {
+        int safeSize = Math.min(Math.max(size, 1), 200);
+        org.springframework.data.domain.Page<Product> found =
+                products.findAll(PageRequest.of(Math.max(page, 0), safeSize, Sort.by("sku")));
+        List<CatalogItem> items = found.getContent().stream()
+                .map(p -> new CatalogItem(p.getSku(), p.getName(), p.getDescription(), p.getQuantity())).toList();
+        return new CatalogResponse(items, found.hasNext());
     }
 
     /** The stock of one product by SKU. The shop asks this before it takes a payment. */

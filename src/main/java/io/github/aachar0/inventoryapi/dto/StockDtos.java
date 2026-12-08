@@ -46,6 +46,14 @@ public final class StockDtos {
     public record StockLevel(String sku, int quantity) {
     }
 
+    /** One product as the shop lists it in its code drop-down: the code, name, description and stock. */
+    public record CatalogItem(String sku, String name, String description, int quantity) {
+    }
+
+    /** A page of the product list. "more" is true when another page follows. */
+    public record CatalogResponse(java.util.List<CatalogItem> items, boolean more) {
+    }
+
     /** A page of changes. Send "next" back as "after" to get the following page; when items is empty, nothing is new. */
     public record ChangesResponse(java.util.List<StockChange> items, String next) {
     }

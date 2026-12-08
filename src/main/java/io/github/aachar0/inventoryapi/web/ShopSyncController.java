@@ -1,5 +1,6 @@
 package io.github.aachar0.inventoryapi.web;
 
+import io.github.aachar0.inventoryapi.dto.StockDtos.CatalogResponse;
 import io.github.aachar0.inventoryapi.dto.StockDtos.ChangesResponse;
 import io.github.aachar0.inventoryapi.dto.StockDtos.SkuMovementRequest;
 import io.github.aachar0.inventoryapi.dto.StockDtos.StockLevel;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
  *  - POST /api/sync/movements : the shop sold (or got back) stock. The reference makes a repeat harmless.
  *  - GET  /api/sync/changes   : what changed since the last time? The shop copies the new stock numbers.
  *  - GET  /api/sync/stock/{sku}: how many are in stock right now? The shop asks this before it takes a payment.
+ *  - GET  /api/sync/catalog   : the list of codes, names, descriptions and stock, for the shop's code drop-down.
  * The inventory never calls the shop, so the shop needs no public door for it.
  */
 @RestController
@@ -57,6 +59,14 @@ public class ShopSyncController {
             @RequestParam(defaultValue = "") String after,
             @RequestParam(defaultValue = "100") int size) {
         return products.changesSince(after, size);
+    }
+
+    @Operation(summary = "Every product's code, name, description and stock, a page at a time (up to 200)")
+    @GetMapping("/catalog")
+    public CatalogResponse catalog(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "200") int size) {
+        return products.catalog(page, size);
     }
 
     @Operation(summary = "Stock of one product by SKU, right now")
